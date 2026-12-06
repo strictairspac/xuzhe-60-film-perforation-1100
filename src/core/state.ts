@@ -1,12 +1,13 @@
 import { fields, seedRecords } from '../domain/records'
 import { controls } from '../domain/controls'
+import { mergeDrafts, seedDrafts } from '../domain/merge'
 import { readState, writeState } from './storage'
 import { evaluate } from '../domain/analysis'
 import { validateFields } from './validation'
-import type { Item, Parameters, Role, Snapshot, State } from './types'
+import type { Item, Parameters, ResolutionOutcome, Role, Snapshot, State } from './types'
 
 export function createWorkspace() {
-  let current: State = readState() ?? { items: structuredClone(seedRecords), runs: [], handoffs: [], role: 'operator' }
+  let current: State = readState() ?? { items: structuredClone(seedRecords), runs: [], handoffs: [], resolutions: [], role: 'operator' }
   const observers = new Set<() => void>()
 
   function commit(next: State) {
@@ -65,6 +66,13 @@ export function createWorkspace() {
       if (current.handoffs.some(handoff => handoff.runId === runId)) return '这份记录已签发。'
       const handoffs = [{ runId, at: new Date().toISOString(), note: note.trim() }, ...current.handoffs]
       return commit({ ...current, handoffs })
+    },
+    resolve(key: string, outcome: ResolutionOutcome) {
+      if (current.role === 'reader') return '访客仅可查看已有结论。'
+      const open = mergeDrafts(seedDrafts, current.resolutions)
+      if (!open.some(doubt => doubt.key === key)) return '该疑点已核实退出候选，重试合并旧底稿不再提请补拍。'
+      const resolutions = [...current.resolutions, { key, outcome, at: new Date().toISOString() }]
+      return commit({ ...current, resolutions })
     },
   }
 }

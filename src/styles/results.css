@@ -23,6 +23,13 @@
 .findings { list-style: none; padding: 0; margin: 0; }
 .findings li { display: flex; justify-content: space-between; align-items: start; border-top: 1px solid var(--line); gap: 11px; padding: 10px 0; }
 .findings p { margin-bottom: 0; font-size: 13px; overflow-wrap: anywhere; }
+.merge-board { margin-top: 20px; }
+.heading-row { justify-content: space-between; }
+.heading-row h2 { margin-bottom: 0; }
+.pick { color: var(--accent); font-size: clamp(19px,1.7vw,24px); margin-top: 12px; }
+.doubt-side { display: grid; gap: 8px; justify-items: end; text-align: right; }
+.doubt-actions { gap: 7px; flex-wrap: nowrap; }
+.doubt-actions .app-button { min-height: 31px; padding-inline: 9px !important; font-size: 12px !important; }
 .scenarios { display: grid; gap: 7px; margin: 0 0 14px; }
 .scenario { display: grid; gap: 2px; text-align: left; padding: 9px 11px; border: 1px solid var(--line); color: var(--fg); background: var(--panel); }
 .scenario[aria-pressed=true] { background: var(--panel-strong); border-color: var(--accent); }
